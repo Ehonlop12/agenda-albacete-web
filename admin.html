@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión - Agenda Cultural Albacete</title>
+  <!-- Añade cdn. justo delante de tailwindcss.com -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen font-sans">
+
+  <header class="bg-slate-900 text-white shadow-md">
+    <div class="max-w-3xl mx-auto px-4 py-5 flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-bold">Panel de Administración</h1>
+        <p class="text-slate-300 text-sm">Agenda Cultural Albacete</p>
+      </div>
+      <a href="index.html" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg text-sm font-medium">
+        Ver Agenda Pública
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 py-6">
+    <!-- Caja de acceso si no viene el token en la URL -->
+    <div id="caja-login" class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 mb-6">
+      <h2 class="text-lg font-bold mb-2">Clave de administradora</h2>
+      <p class="text-sm text-slate-600 mb-4">Introduce la clave secreta para poder borrar o cancelar eventos.</p>
+      <div class="flex flex-col sm:flex-row gap-3">
+        <input id="input-token" type="password" placeholder="Escribe la clave aquí..." class="flex-1 px-4 py-3 border border-slate-300 rounded-xl text-base" />
+        <button onclick="guardarToken()" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-base">
+          Entrar
+        </button>
+      </div>
+    </div>
+
+    <!-- Lista de eventos para gestionar -->
+    <div id="panel-eventos" class="hidden">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-bold text-slate-800">Eventos publicados actualmente</h2>
+        <button onclick="cerrarSesion()" class="text-xs text-slate-500 underline">Cambiar clave</button>
+      </div>
+      <div id="lista-admin" class="space-y-4"></div>
+    </div>
+  </main>
+
+  <script>
+    const API_URL = "https://agenda-albacete-backend.onrender.com";
+
+    let adminToken = new URLSearchParams(window.location.search).get("token") || localStorage.getItem("ab_admin_token") || "";
+
+    function iniciar() {
+      if (adminToken) {
+        localStorage.setItem("ab_admin_token", adminToken);
+        document.getElementById("caja-login").classList.add("hidden");
+        document.getElementById("panel-eventos").classList.remove("hidden");
+        cargarEventosAdmin();
+      }
+    }
+
+    function guardarToken() {
+      const val = document.getElementById("input-token").value.trim();
+      if (!val) return;
+      adminToken = val;
+      iniciar();
+    }
+
+    function cerrarSesion() {
+      localStorage.removeItem("ab_admin_token");
+      adminToken = "";
+      document.getElementById("caja-login").classList.remove("hidden");
+      document.getElementById("panel-eventos").classList.add("hidden");
+    }
+
+    async function cargarEventosAdmin() {
+      const contenedor = document.getElementById("lista-admin");
+      contenedor.innerHTML = '<p class="text-slate-500 py-6 text-center">Cargando eventos...</p>';
+      try {
+        const res = await fetch(API_URL + "/eventos");
+        const eventos = await res.json();
+        if (!eventos.length) {
+          contenedor.innerHTML = '<p class="text-slate-500 py-6 text-center">No hay eventos publicados ahora mismo.</p>';
+          return;
+        }
+        contenedor.innerHTML = eventos.map(function (ev) {
+          return (
+            '<div id="card-' + ev.id + '" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">' +
+              '<div>' +
+                '<span class="text-xs font-bold text-indigo-600 uppercase">' + ev.fecha_inicio + (ev.hora_inicio ? ' · ' + ev.hora_inicio.slice(0, 5) + 'h' : '') + '</span>' +
+                '<h3 class="text-lg font-bold text-slate-900 mt-1">' + ev.titulo + '</h3>' +
+                '<p class="text-sm text-slate-600">' + ev.recinto + '</p>' +
+              '</div>' +
+              '<button onclick="borrarEvento(\'' + ev.id + '\', \'' + ev.titulo.replace(/'/g, "") + '\')" class="shrink-0 px-5 py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl text-sm shadow-sm">' +
+                '🗑️ Borrar evento' +
+              '</button>' +
+            '</div>'
+          );
+        }).join("");
+      } catch (e) {
+        contenedor.innerHTML = '<p class="text-red-600 text-center">Error al conectar con el servidor.</p>';
+      }
+    }
+
+    async function borrarEvento(id, titulo) {
+      if (!confirm('¿Seguro que quieres quitar "' + titulo + '" de la agenda?')) return;
+      try {
+        const res = await fetch(API_URL + "/eventos/" + id, {
+          method: "DELETE",
+          headers: { "x-admin-token": adminToken }
+        });
+        if (res.status === 401) {
+          alert("La clave de administradora no es correcta. Revísala e inténtalo de nuevo.");
+          cerrarSesion();
+          return;
+        }
+        if (res.ok) {
+          document.getElementById("card-" + id).remove();
+        }
+      } catch (e) {
+        alert("No se pudo borrar el evento. Inténtalo de nuevo.");
+      }
+    }
+
+    iniciar();
+  </script>
+</body>
+</html>

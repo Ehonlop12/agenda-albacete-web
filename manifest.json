@@ -1,0 +1,16 @@
+{
+  "name": "Agenda Cultural Albacete",
+  "short_name": "Cultura AB",
+  "description": "Eventos culturales, teatro, música y exposiciones en Albacete",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#4338ca",
+  "icons": [
+    {
+      "src": "https://cdn.flaticon.com",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

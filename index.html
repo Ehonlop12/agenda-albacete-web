@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agenda Cultural Albacete</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#4338ca" />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen font-sans">
+
+  <header class="bg-indigo-700 text-white shadow-md sticky top-0 z-20">
+    <div class="max-w-4xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Agenda Cultural Albacete</h1>
+        <p class="text-indigo-200 text-sm">Planes, teatro, musica y exposiciones en tu ciudad</p>
+      </div>
+      <div class="flex bg-indigo-800/70 p-1 rounded-lg self-start sm:self-auto">
+        <button id="btn-vista-lista" onclick="cambiarVista('lista')" class="px-3 py-1.5 rounded-md text-sm font-medium bg-white text-indigo-800 shadow-sm transition">
+          Proximos planes
+        </button>
+        <button id="btn-vista-calendario" onclick="cambiarVista('calendario')" class="px-3 py-1.5 rounded-md text-sm font-medium text-indigo-100 hover:text-white transition">
+          Calendario
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 py-6">
+    <div id="filtros-categorias" class="flex gap-2 overflow-x-auto pb-3 mb-6">
+      <button onclick="filtrarCategoria('')" class="cat-btn shrink-0 px-4 py-2 rounded-full text-sm font-medium bg-indigo-600 text-white shadow-sm">Todos</button>
+      <button onclick="filtrarCategoria('Teatro y Danza')" class="cat-btn shrink-0 px-4 py-2 rounded-full text-sm font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-100">Teatro y Danza</button>
+      <button onclick="filtrarCategoria('Musica y Conciertos')" class="cat-btn shrink-0 px-4 py-2 rounded-full text-sm font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-100">Musica</button>
+      <button onclick="filtrarCategoria('Exposiciones y Arte')" class="cat-btn shrink-0 px-4 py-2 rounded-full text-sm font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-100">Exposiciones</button>
+      <button onclick="filtrarCategoria('Cine y Audiovisual')" class="cat-btn shrink-0 px-4 py-2 rounded-full text-sm font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-100">Cine</button>
+      <button onclick="filtrarCategoria('Literatura y Conferencias')" class="cat-btn shrink-0 px-4 py-2 rounded-full text-sm font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-100">Literatura</button>
+      <button onclick="filtrarCategoria('Infantil y Familiar')" class="cat-btn shrink-0 px-4 py-2 rounded-full text-sm font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-100">Infantil</button>
+    </div>
+
+    <div id="estado-carga" class="text-center py-12">
+      <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-indigo-600 border-t-transparent mb-3"></div>
+      <p class="text-slate-600 font-medium">Cargando eventos culturales de Albacete...</p>
+      <p class="text-slate-400 text-xs mt-1">(Si hacia rato que nadie entraba, el servidor tarda unos 20 seg en despertar)</p>
+    </div>
+
+    <section id="vista-lista" class="space-y-4 hidden"></section>
+
+    <section id="vista-calendario" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
+      <div class="flex items-center justify-between mb-4">
+        <button onclick="cambiarMes(-1)" class="p-2 rounded-lg hover:bg-slate-100 font-bold text-slate-600">Anterior</button>
+        <h2 id="titulo-mes" class="text-lg font-bold text-slate-800 capitalize"></h2>
+        <button onclick="cambiarMes(1)" class="p-2 rounded-lg hover:bg-slate-100 font-bold text-slate-600">Siguiente</button>
+      </div>
+      <div class="grid grid-cols-7 text-center text-xs font-semibold text-slate-400 pb-2 border-b">
+        <div>Lun</div><div>Mar</div><div>Mie</div><div>Jue</div><div>Vie</div><div>Sab</div><div>Dom</div>
+      </div>
+      <div id="grid-calendario" class="grid grid-cols-7 gap-1 mt-2"></div>
+      <div id="detalle-dia-calendario" class="mt-6 pt-4 border-t border-slate-100 space-y-3"></div>
+    </section>
+  </main>
+
+  <div id="modal-cartel" onclick="cerrarModal()" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4">
+    <img id="img-modal" src="" alt="Cartel del evento" class="max-h-[90vh] max-w-full rounded-lg shadow-2xl" />
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
