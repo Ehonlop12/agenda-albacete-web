@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gestión - Agenda Cultural Albacete</title>
-  <!-- Añade cdn. justo delante de tailwindcss.com -->
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen font-sans">
@@ -22,10 +21,9 @@
   </header>
 
   <main class="max-w-3xl mx-auto px-4 py-6">
-    <!-- Caja de acceso si no viene el token en la URL -->
     <div id="caja-login" class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 mb-6">
       <h2 class="text-lg font-bold mb-2">Clave de administradora</h2>
-      <p class="text-sm text-slate-600 mb-4">Introduce la clave secreta para poder borrar o cancelar eventos.</p>
+      <p class="text-sm text-slate-600 mb-4">Introduce la clave secreta para gestionar los eventos.</p>
       <div class="flex flex-col sm:flex-row gap-3">
         <input id="input-token" type="password" placeholder="Escribe la clave aquí..." class="flex-1 px-4 py-3 border border-slate-300 rounded-xl text-base" />
         <button onclick="guardarToken()" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-base">
@@ -34,7 +32,6 @@
       </div>
     </div>
 
-    <!-- Lista de eventos para gestionar -->
     <div id="panel-eventos" class="hidden">
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-lg font-bold text-slate-800">Eventos publicados actualmente</h2>
@@ -44,84 +41,80 @@
     </div>
   </main>
 
-  <script>
-    const API_URL = "https://agenda-albacete-backend.onrender.com";
+  <div id="modal-editar" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl my-8">
+      <h2 class="text-xl font-bold text-slate-900 mb-4">Editar evento</h2>
+      <input type="hidden" id="edit-id" />
 
-    let adminToken = new URLSearchParams(window.location.search).get("token") || localStorage.getItem("ab_admin_token") || "";
+      <div class="space-y-4 text-sm">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Título del evento</label>
+          <input id="edit-titulo" type="text" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-base" />
+        </div>
 
-    function iniciar() {
-      if (adminToken) {
-        localStorage.setItem("ab_admin_token", adminToken);
-        document.getElementById("caja-login").classList.add("hidden");
-        document.getElementById("panel-eventos").classList.remove("hidden");
-        cargarEventosAdmin();
-      }
-    }
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Categoría</label>
+            <select id="edit-categoria" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-base bg-white">
+              <option value="Teatro y Danza">Teatro y Danza</option>
+              <option value="Música y Conciertos">Música y Conciertos</option>
+              <option value="Exposiciones y Arte">Exposiciones y Arte</option>
+              <option value="Cine y Audiovisual">Cine y Audiovisual</option>
+              <option value="Literatura y Conferencias">Literatura y Conferencias</option>
+              <option value="Infantil y Familiar">Infantil y Familiar</option>
+              <option value="Fiestas y Tradición">Fiestas y Tradición</option>
+              <option value="Otros">Otros</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Precio / Entrada</label>
+            <input id="edit-precio" type="text" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-base" />
+          </div>
+        </div>
 
-    function guardarToken() {
-      const val = document.getElementById("input-token").value.trim();
-      if (!val) return;
-      adminToken = val;
-      iniciar();
-    }
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Fecha inicio</label>
+            <input id="edit-fecha-inicio" type="date" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-base" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Fecha fin (opcional)</label>
+            <input id="edit-fecha-fin" type="date" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-base" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Hora inicio</label>
+            <input id="edit-hora" type="time" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-base" />
+          </div>
+        </div>
 
-    function cerrarSesion() {
-      localStorage.removeItem("ab_admin_token");
-      adminToken = "";
-      document.getElementById("caja-login").classList.remove("hidden");
-      document.getElementById("panel-eventos").classList.add("hidden");
-    }
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Lugar / Recinto</label>
+            <input id="edit-recinto" type="text" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-base" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Dirección (opcional)</label>
+            <input id="edit-direccion" type="text" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-base" />
+          </div>
+        </div>
 
-    async function cargarEventosAdmin() {
-      const contenedor = document.getElementById("lista-admin");
-      contenedor.innerHTML = '<p class="text-slate-500 py-6 text-center">Cargando eventos...</p>';
-      try {
-        const res = await fetch(API_URL + "/eventos");
-        const eventos = await res.json();
-        if (!eventos.length) {
-          contenedor.innerHTML = '<p class="text-slate-500 py-6 text-center">No hay eventos publicados ahora mismo.</p>';
-          return;
-        }
-        contenedor.innerHTML = eventos.map(function (ev) {
-          return (
-            '<div id="card-' + ev.id + '" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">' +
-              '<div>' +
-                '<span class="text-xs font-bold text-indigo-600 uppercase">' + ev.fecha_inicio + (ev.hora_inicio ? ' · ' + ev.hora_inicio.slice(0, 5) + 'h' : '') + '</span>' +
-                '<h3 class="text-lg font-bold text-slate-900 mt-1">' + ev.titulo + '</h3>' +
-                '<p class="text-sm text-slate-600">' + ev.recinto + '</p>' +
-              '</div>' +
-              '<button onclick="borrarEvento(\'' + ev.id + '\', \'' + ev.titulo.replace(/'/g, "") + '\')" class="shrink-0 px-5 py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl text-sm shadow-sm">' +
-                '🗑️ Borrar evento' +
-              '</button>' +
-            '</div>'
-          );
-        }).join("");
-      } catch (e) {
-        contenedor.innerHTML = '<p class="text-red-600 text-center">Error al conectar con el servidor.</p>';
-      }
-    }
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Descripción corta</label>
+          <textarea id="edit-descripcion" rows="3" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-base"></textarea>
+        </div>
+      </div>
 
-    async function borrarEvento(id, titulo) {
-      if (!confirm('¿Seguro que quieres quitar "' + titulo + '" de la agenda?')) return;
-      try {
-        const res = await fetch(API_URL + "/eventos/" + id, {
-          method: "DELETE",
-          headers: { "x-admin-token": adminToken }
-        });
-        if (res.status === 401) {
-          alert("La clave de administradora no es correcta. Revísala e inténtalo de nuevo.");
-          cerrarSesion();
-          return;
-        }
-        if (res.ok) {
-          document.getElementById("card-" + id).remove();
-        }
-      } catch (e) {
-        alert("No se pudo borrar el evento. Inténtalo de nuevo.");
-      }
-    }
+      <div class="flex gap-3 mt-6 pt-4 border-t border-slate-100">
+        <button onclick="cerrarModalEditar()" class="flex-1 py-3 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold rounded-xl text-base">
+          Cancelar
+        </button>
+        <button onclick="guardarEdicion()" class="flex-1 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-base shadow-sm">
+          Guardar cambios
+        </button>
+      </div>
+    </div>
+  </div>
 
-    iniciar();
-  </script>
+  <script src="admin.js"></script>
 </body>
 </html>
